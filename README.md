@@ -49,13 +49,20 @@ glass-cadence/
 
 ## Quick start
 
-1. **Install HyperFrames** if you don't already have it:
+1. **Clone the repository**:
+
+   ```bash
+   git clone https://github.com/nopefallacy/glass-cadence-hyperframes.git
+   cd glass-cadence-hyperframes
+   ```
+
+2. **Install HyperFrames** if you don't already have it:
 
    ```bash
    npm install -g hyperframes
    ```
 
-2. **View the timeline** from the project directory:
+3. **View the timeline** from the project directory:
 
    ```bash
    cd edit
