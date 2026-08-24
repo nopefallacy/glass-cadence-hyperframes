@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>glass-cadence</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px; height: 1080px; overflow: hidden; background: #8e7ae8;
+        font-family: "Poppins", "Inter", sans-serif;
+      }
+      #root {
+        position: relative; width: 1920px; height: 1080px; overflow: hidden;
+      }
+
+      /* ---------- shared background ---------- */
+      #bg { position: absolute; inset: 0; overflow: hidden;
+        background: linear-gradient(135deg, #c3b2f2 0%, #a58ff0 38%, #8a6fe6 70%, #9d86ec 100%);
+      }
+      .blob { position: absolute; border-radius: 50%; filter: blur(90px); }
+      #blob-peach { width: 900px; height: 900px; left: 1150px; top: 520px;
+        background: radial-gradient(circle, rgba(255,205,140,.95) 0%, rgba(255,190,150,.35) 55%, transparent 72%); }
+      #blob-pink { width: 820px; height: 820px; left: -260px; top: -320px;
+        background: radial-gradient(circle, rgba(244,180,235,.9) 0%, rgba(244,180,235,.25) 60%, transparent 75%); }
+      #blob-violet { width: 1100px; height: 1100px; left: 550px; top: -480px;
+        background: radial-gradient(circle, rgba(96,66,205,.85) 0%, rgba(96,66,205,.2) 60%, transparent 75%); }
+      #blob-ice { width: 760px; height: 760px; left: -230px; top: 560px;
+        background: radial-gradient(circle, rgba(214,222,255,.9) 0%, rgba(214,222,255,.2) 60%, transparent 75%); }
+      #blob-ember { width: 640px; height: 640px; left: 260px; top: 760px; opacity: 0;
+        background: radial-gradient(circle, rgba(255,177,112,.85) 0%, rgba(255,177,112,.2) 58%, transparent 74%); }
+      #wash { position: absolute; inset: 0; opacity: 0;
+        background: radial-gradient(120% 120% at 50% 50%, #b3b4f4 0%, #a29af0 55%, #9c8fee 100%); }
+      #lockup-glow { position: absolute; left: 140px; top: -280px; width: 1640px; height: 1640px;
+        border-radius: 50%; opacity: 0;
+        background: radial-gradient(circle, rgba(70,48,172,.72) 0%, rgba(78,56,180,.52) 46%, transparent 70%); }
+      .ripple { position: absolute; left: 460px; top: 40px; width: 1000px; height: 1000px;
+        border-radius: 50%; border: 2px solid rgba(255,255,255,.5); opacity: 0; }
+      #vignette { position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(130% 130% at 50% 46%, transparent 55%, rgba(58,36,120,.30) 100%); }
+      #grain { position: absolute; inset: 0; opacity: .05; mix-blend-mode: overlay; pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+      }
+
+      /* ---------- flow scene ---------- */
+      #scene-flow { position: absolute; inset: 0; }
+      #flow-wrap { position: absolute; inset: 0; }
+      #world { position: absolute; left: 0; top: 0; width: 3200px; height: 2000px; }
+
+      .fcard { position: absolute; width: 340px; height: 72px; opacity: 0; }
+      .card-core { position: absolute; inset: 0; border-radius: 16px;
+        display: flex; align-items: center; padding: 0 14px; gap: 12px;
+        background: linear-gradient(120deg, rgba(255,255,255,.66) 0%, rgba(255,255,255,.38) 100%);
+        border: 1px solid rgba(255,255,255,.75);
+        box-shadow: 0 24px 48px -16px rgba(76,52,160,.38), inset 0 1px 0 rgba(255,255,255,.7);
+        backdrop-filter: blur(18px) saturate(1.35);
+        -webkit-backdrop-filter: blur(18px) saturate(1.35);
+        overflow: hidden;
+      }
+      .card-core.blurred { filter: blur(8px) saturate(1.15); opacity: 0; }
+      .chip { width: 36px; height: 36px; border-radius: 10px; flex: 0 0 36px;
+        background: linear-gradient(150deg, #262040, #171225);
+        display: grid; place-items: center;
+        box-shadow: 0 6px 14px -4px rgba(20,12,50,.55); }
+      .chip svg { width: 17px; height: 17px; stroke: #fff; fill: none;
+        stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      .clabel { font-size: 16.5px; font-weight: 500; color: #241c3e; letter-spacing: .1px;
+        white-space: nowrap; flex: 1; }
+      .badge { display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,.92);
+        border: 1px solid rgba(255,255,255,.9); border-radius: 999px; padding: 7px 12px 7px 14px;
+        box-shadow: 0 6px 16px -6px rgba(70,50,140,.35); white-space: nowrap; }
+      .badge span { font-size: 12px; font-weight: 500; color: #2a2344; }
+      .bdot { width: 7px; height: 7px; border-radius: 50%; background: #17122a; }
+      .sheen { position: absolute; top: -20px; bottom: -20px; left: 0; width: 90px;
+        background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent);
+        opacity: 0; }
+
+      .conn { position: absolute; background: rgba(255,255,255,.75);
+        box-shadow: 0 0 8px rgba(255,255,255,.35); border-radius: 2px; }
+      .conn.v { width: 2px; }
+      .conn.h { height: 2px; }
+      .tdot { position: absolute; width: 7px; height: 7px; border-radius: 50%;
+        background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.9); opacity: 0; }
+
+      .cnode { position: absolute; width: 46px; height: 46px; border-radius: 50%;
+        background: #fff; display: grid; place-items: center; opacity: 0;
+        box-shadow: 0 10px 26px -8px rgba(60,40,130,.5), 0 0 0 5px rgba(255,255,255,.16); }
+      .cnode svg { width: 18px; height: 18px; stroke: #191430; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .cnode.ghost { width: 32px; height: 32px; box-shadow: 0 8px 18px -8px rgba(60,40,130,.45); }
+      .cnode.ghost svg { width: 13px; height: 13px; }
+
+      /* content cards */
+      .ccard { position: absolute; opacity: 0; overflow: hidden;
+        box-shadow: 0 34px 70px -24px rgba(48,28,110,.55); }
+      #cc-poster { width: 300px; height: 400px; left: 550px; top: 400px; border-radius: 20px;
+        background: linear-gradient(160deg, #1c1926 0%, #141018 100%); color: #f2eee4;
+        padding: 26px; display: flex; flex-direction: column; }
+      #cc-poster .kicker { font-size: 11px; letter-spacing: .32em; color: #9d97ad; font-weight: 500; }
+      #cc-poster .plines { margin-top: auto; }
+      #cc-poster .pl-a { font: 600 44px/1.02 "Poppins"; letter-spacing: .01em; }
+      #cc-poster .pl-b { font: italic 400 40px/1.05 "Instrument Serif", serif; color: #cfc6e8; }
+      #cc-poster .shopbtn { margin-top: 22px; align-self: flex-start; background: #b9f24e; color: #17220a;
+        font: 600 13px "Poppins"; padding: 9px 18px; border-radius: 999px; }
+      #cc-spark { width: 260px; height: 330px; left: 1050px; top: 1030px; border-radius: 20px;
+        background: radial-gradient(140% 90% at 50% 108%, #ff9a4d 0%, #d4544e 34%, #55284e 68%, #241430 100%);
+        color: #ffe9d2; padding: 24px; display: flex; flex-direction: column; }
+      #cc-spark .kicker { font-size: 10px; letter-spacing: .3em; color: #ffc9a1; font-weight: 500; }
+      #cc-spark .sline { margin: auto 0; font: italic 400 34px/1.2 "Instrument Serif", serif; }
+      #cc-soda { width: 340px; height: 214px; left: 1980px; top: 430px; border-radius: 18px;
+        background: linear-gradient(110deg, #ffd9c2 0%, #ffedcd 46%, #cfe8d6 100%);
+        display: flex; align-items: center; justify-content: space-between; padding: 0 30px;
+        border: 1px solid rgba(255,255,255,.8); }
+      #cc-soda .soda-word { font: italic 400 58px "Instrument Serif", serif; color: #23366b; }
+      #cc-soda .soda-right { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+      #cc-soda .soda-blob { width: 96px; height: 96px; border-radius: 46% 54% 55% 45% / 52% 44% 56% 48%;
+        background: radial-gradient(circle at 32% 28%, #7fb4ff 0%, #2f6fe0 52%, #1c3f9e 100%);
+        box-shadow: inset -8px -12px 22px rgba(10,20,80,.4), inset 8px 10px 18px rgba(255,255,255,.5); }
+      #cc-soda .pop-word { font: italic 400 26px "Instrument Serif", serif; color: #4a5a8e; }
+      #cc-alta { width: 220px; height: 280px; left: 2210px; top: 1010px; border-radius: 18px;
+        background: linear-gradient(165deg, #191430 0%, #0f0c20 100%); padding: 22px;
+        position: absolute; color: #efeaf8; }
+      #cc-alta .alta-word { font: 400 30px "Instrument Serif", serif; text-align: right; }
+      #cc-alta .alta-word sup { font-size: 16px; }
+      #cc-alta .sphere { position: absolute; border-radius: 50%;
+        background: radial-gradient(circle at 34% 30%, #ffd7e6 0%, #f0a3c8 45%, #b56191 100%);
+        box-shadow: inset -6px -10px 18px rgba(120,40,80,.45); }
+      #cc-alta .sp1 { width: 92px; height: 92px; left: 22px; top: 138px; }
+      #cc-alta .sp2 { width: 58px; height: 58px; left: 104px; top: 118px; }
+      #cc-alta .sp3 { width: 44px; height: 44px; left: 92px; top: 200px; }
+      #cc-alta .kicker { position: absolute; left: 22px; bottom: 18px; font-size: 10px;
+        letter-spacing: .3em; color: #8d84a8; font-weight: 500; }
+
+      /* ---------- mark scene ---------- */
+      #scene-mark { position: absolute; inset: 0; }
+      #mark-stage { position: absolute; inset: 0; opacity: 0; }
+      .mdot { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff;
+        box-shadow: 0 0 14px rgba(255,255,255,.8); }
+      #mark-svg { position: absolute; left: 0; top: 0; }
+      #mark-svg circle.ring-line { fill: none; }
+      .ring-line { stroke: rgba(255,255,255,.92); stroke-width: 1.6; }
+      #mark-svg circle.orbit-dot { fill: #fff; stroke: none; }
+      #txt-max { position: absolute; right: 1178px; top: 484px; overflow: hidden; padding: 6px 4px;
+        font: italic 400 88px/1.1 "Instrument Serif", serif; color: #fff; white-space: nowrap;
+        text-shadow: 0 4px 30px rgba(90,60,180,.35); }
+      #txt-roi { position: absolute; left: 1180px; top: 502px; overflow: hidden; padding: 6px 4px;
+        font: 600 60px/1.1 "Poppins"; letter-spacing: .16em; color: #fff; white-space: nowrap;
+        text-shadow: 0 4px 30px rgba(90,60,180,.35); }
+      #txt-max .ch, #txt-roi .ch { display: inline-block; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="15"
+      data-width="1920"
+      data-height="1080"
+      data-fps="30"
+    >
+      <!-- shared background (not a clip) -->
+      <div id="bg" data-layout-allow-overflow>
+        <div class="blob" id="blob-violet"></div>
+        <div class="blob" id="blob-pink"></div>
+        <div class="blob" id="blob-peach"></div>
+        <div class="blob" id="blob-ice"></div>
+        <div class="blob" id="blob-ember"></div>
+        <div id="wash"></div>
+        <div id="lockup-glow"></div>
+        <div class="ripple" id="rip-1"></div>
+        <div class="ripple" id="rip-2"></div>
+        <div class="ripple" id="rip-3"></div>
+        <div class="ripple" id="rip-4"></div>
+        <div id="vignette"></div>
+        <div id="grain"></div>
+      </div>
+
+      <!-- act 1-3: flow world -->
+      <section id="scene-flow" class="clip" data-start="0" data-duration="10.6" data-track-index="1" data-layout-allow-overflow>
+        <div id="flow-wrap">
+          <div id="world"></div>
+        </div>
+      </section>
+
+      <!-- act 4-5: orbit mark + lockup -->
+      <section id="scene-mark" class="clip" data-start="10.2" data-duration="4.8" data-track-index="2" data-layout-allow-overflow>
+        <div id="mark-stage">
+          <div id="dotcol"></div>
+          <svg id="mark-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+            <g id="ringA">
+              <circle id="ring-circle" class="ring-line" cx="960" cy="540" r="120" />
+            </g>
+            <g id="splitL"><circle class="ring-line" cx="960" cy="540" r="110" />
+              <g id="orbL">
+                <circle class="orbit-dot" cx="960" cy="430" r="6" />
+                <circle class="orbit-dot" cx="1064" cy="576" r="5" />
+                <circle class="orbit-dot" cx="874" cy="614" r="5" />
+              </g>
+            </g>
+            <g id="splitR"><circle class="ring-line" cx="960" cy="540" r="110" />
+              <g id="orbR">
+                <circle class="orbit-dot" cx="960" cy="650" r="6" />
+                <circle class="orbit-dot" cx="1055" cy="470" r="5" />
+              </g>
+            </g>
+          </svg>
+          <div id="txt-max">Maximize</div>
+          <div id="txt-roi">ROI</div>
+        </div>
+      </section>
+
+      <!-- ============ audio ============ -->
+      <audio id="sfx-pad" src="assets/sfx/pad-bed.mp3" data-start="0" data-duration="15" data-track-index="3" data-volume="0.55"></audio>
+
+      <audio id="sfx-wsh-1" src="assets/sfx/whoosh-short.mp3" data-start="0.08" data-duration="0.57" data-track-index="5" data-volume="0.28"></audio>
+      <audio id="sfx-wsh-2" src="assets/sfx/whoosh-short.mp3" data-start="2.15" data-duration="0.57" data-track-index="5" data-volume="0.4"></audio>
+      <audio id="sfx-wsh-3" src="assets/sfx/whoosh-short.mp3" data-start="3.6" data-duration="0.57" data-track-index="5" data-volume="0.4"></audio>
+      <audio id="sfx-wsh-4" src="assets/sfx/whoosh.mp3" data-start="5.38" data-duration="0.57" data-track-index="5" data-volume="0.5"></audio>
+      <audio id="sfx-wsh-5" src="assets/sfx/whoosh-short.mp3" data-start="7.32" data-duration="0.57" data-track-index="5" data-volume="0.4"></audio>
+      <audio id="sfx-wsh-6" src="assets/sfx/whoosh-short.mp3" data-start="9.68" data-duration="0.57" data-track-index="5" data-volume="0.35"></audio>
+      <audio id="sfx-wsh-7" src="assets/sfx/whoosh-short.mp3" data-start="11.55" data-duration="0.57" data-track-index="5" data-volume="0.3"></audio>
+
+      <audio id="sfx-pop-1" src="assets/sfx/pop.mp3" data-start="0.35" data-duration="0.72" data-track-index="4" data-volume="0.5"></audio>
+      <audio id="sfx-pop-2" src="assets/sfx/pop.mp3" data-start="1.15" data-duration="0.72" data-track-index="7" data-volume="0.5"></audio>
+      <audio id="sfx-pop-3" src="assets/sfx/pop.mp3" data-start="1.85" data-duration="0.72" data-track-index="9" data-volume="0.5"></audio>
+      <audio id="sfx-pop-4" src="assets/sfx/pop.mp3" data-start="2.72" data-duration="0.72" data-track-index="4" data-volume="0.5"></audio>
+      <audio id="sfx-pop-5" src="assets/sfx/pop.mp3" data-start="3.32" data-duration="0.72" data-track-index="7" data-volume="0.5"></audio>
+      <audio id="sfx-pop-6" src="assets/sfx/pop.mp3" data-start="4.12" data-duration="0.72" data-track-index="9" data-volume="0.5"></audio>
+      <audio id="sfx-pop-7" src="assets/sfx/pop.mp3" data-start="4.62" data-duration="0.72" data-track-index="4" data-volume="0.5"></audio>
+      <audio id="sfx-pop-8" src="assets/sfx/pop.mp3" data-start="5.08" data-duration="0.72" data-track-index="7" data-volume="0.5"></audio>
+      <audio id="sfx-pop-9" src="assets/sfx/pop.mp3" data-start="7.61" data-duration="0.72" data-track-index="9" data-volume="0.42"></audio>
+      <audio id="sfx-pop-10" src="assets/sfx/pop.mp3" data-start="7.83" data-duration="0.72" data-track-index="4" data-volume="0.42"></audio>
+      <audio id="sfx-pop-11" src="assets/sfx/pop.mp3" data-start="8.05" data-duration="0.72" data-track-index="7" data-volume="0.42"></audio>
+      <audio id="sfx-pop-12" src="assets/sfx/pop.mp3" data-start="8.27" data-duration="0.72" data-track-index="10" data-volume="0.42"></audio>
+
+      <audio id="sfx-spk-1" src="assets/sfx/sparkle.mp3" data-start="5.85" data-duration="1.8" data-track-index="6" data-volume="0.45"></audio>
+      <audio id="sfx-spk-2" src="assets/sfx/sparkle.mp3" data-start="10.05" data-duration="1.8" data-track-index="6" data-volume="0.4"></audio>
+      <audio id="sfx-chime" src="assets/sfx/chime.mp3" data-start="11.9" data-duration="2.5" data-track-index="6" data-volume="0.3"></audio>
+      <audio id="sfx-impact" src="assets/sfx/impact-bass-1.mp3" data-start="12.42" data-duration="2.11" data-track-index="8" data-volume="0.5"></audio>
+    </div>
+
+    <script>
+      /* ================= world construction (deterministic, at load) ================= */
+      const ICONS = {
+        mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/>',
+        person: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-3.8 3.8-5.6 7.5-5.6s6.9 1.8 7.5 5.6"/>',
+        phone: '<path d="M21 16.5v2.6a1.9 1.9 0 0 1-2.1 1.9 18.6 18.6 0 0 1-8.1-2.9 18.3 18.3 0 0 1-5.6-5.6A18.6 18.6 0 0 1 2.3 4.4 1.9 1.9 0 0 1 4.2 2.3h2.6a1.9 1.9 0 0 1 1.9 1.6c.1.9.3 1.9.7 2.7a1.9 1.9 0 0 1-.5 2L7.8 9.7a15.2 15.2 0 0 0 5.6 5.6l1.1-1.1a1.9 1.9 0 0 1 2-.5c.9.3 1.8.6 2.8.7a1.9 1.9 0 0 1 1.7 2z"/>',
+        comment: '<path d="M21 14.5a2 2 0 0 1-2 2H8l-4.5 4V5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2z"/>',
+        send: '<path d="M21.5 2.5 11 13"/><path d="M21.5 2.5l-6.8 19-3.8-8.5-8.5-3.8z"/>',
+        sms: '<path d="M21 14.5a2 2 0 0 1-2 2H8l-4.5 4V5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2z"/><circle cx="8.5" cy="9.8" r="0.6"/><circle cx="12.2" cy="9.8" r="0.6"/><circle cx="15.9" cy="9.8" r="0.6"/>',
+        up: '<path d="M12 19V5.5"/><path d="M6 11l6-6 6 6"/>'
+      };
+      const svgIcon = (k) =>
+        `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+
+      const CARD_W = 340, CARD_H = 72;
+      const NODES = [
+        { id: "a1", cx: 800,  cy: 500,  icon: "mail",    label: "Personalized email", badge: "Send now" },
+        { id: "a2", cx: 800,  cy: 640,  icon: "person",  label: "Visit profile",      badge: "Wait 3 days" },
+        { id: "a3", cx: 800,  cy: 780,  icon: "phone",   label: "AI calling",         badge: "Wait 1 day" },
+        { id: "b1", cx: 1400, cy: 780,  icon: "comment", label: "Comment on post",    badge: "Wait 2 days" },
+        { id: "b2", cx: 1400, cy: 920,  icon: "send",    label: "Send message",       badge: "Wait 1 day" },
+        { id: "c1", cx: 2000, cy: 920,  icon: "mail",    label: "Personalized email", badge: "Wait 3 days" },
+        { id: "c2", cx: 2000, cy: 1060, icon: "phone",   label: "AI calling",         badge: "Wait 2 days" },
+        { id: "c3", cx: 2000, cy: 1200, icon: "sms",     label: "SMS",                badge: "Wait 3 days" }
+      ];
+      const CONNS = [
+        { id: "co-a1a2", type: "v", x: 800,  y1: 536, y2: 604 },
+        { id: "co-a2a3", type: "v", x: 800,  y1: 676, y2: 744 },
+        { id: "co-a3b1", type: "h", y: 780,  x1: 980, x2: 1220 },
+        { id: "co-b1b2", type: "v", x: 1400, y1: 816, y2: 884 },
+        { id: "co-b2c1", type: "h", y: 920,  x1: 1580, x2: 1820 },
+        { id: "co-c1c2", type: "v", x: 2000, y1: 956, y2: 1024 },
+        { id: "co-c2c3", type: "v", x: 2000, y1: 1096, y2: 1164 }
+      ];
+      const GHOSTS = [
+        { id: "g1", cx: 520,  cy: 640,  icon: "person", line: { type: "h", y: 640, x1: 538, x2: 618 } },
+        { id: "g2", cx: 1400, cy: 560,  icon: "mail",   line: { type: "v", x: 1400, y1: 578, y2: 742 } },
+        { id: "g3", cx: 2000, cy: 1340, icon: "up",     line: { type: "v", x: 2000, y1: 1236, y2: 1322 } }
+      ];
+
+      const world = document.getElementById("world");
+      const html = [];
+      for (const n of NODES) {
+        html.push(
+          `<div class="fcard" id="fc-${n.id}" data-layout-allow-overlap style="left:${n.cx - CARD_W / 2}px;top:${n.cy - CARD_H / 2}px">` +
+            `<div class="card-core sharp" id="cs-${n.id}">` +
+              `<div class="chip">${svgIcon(n.icon)}</div>` +
+              `<div class="clabel">${n.label}</div>` +
+              `<div class="badge"><span>${n.badge}</span><div class="bdot" id="bd-${n.id}"></div></div>` +
+              `<div class="sheen" id="sh-${n.id}"></div>` +
+            `</div>` +
+          `</div>`
+        );
+        html.push(
+          `<div class="cnode" id="cn-${n.id}" style="left:${n.cx - 23}px;top:${n.cy - 23}px">${svgIcon(n.icon)}</div>`
+        );
+      }
+      for (const c of CONNS) {
+        if (c.type === "v")
+          html.push(`<div class="conn v" id="${c.id}" style="left:${c.x - 1}px;top:${c.y1}px;height:${c.y2 - c.y1}px"></div>`);
+        else
+          html.push(`<div class="conn h" id="${c.id}" style="left:${c.x1}px;top:${c.y - 1}px;width:${c.x2 - c.x1}px"></div>`);
+      }
+      // traveling pulse dots on three vertical connectors
+      for (const t of [
+        { id: "td-1", x: 800, y: 536, len: 68 },
+        { id: "td-2", x: 1400, y: 816, len: 68 },
+        { id: "td-3", x: 2000, y: 1096, len: 68 }
+      ]) {
+        html.push(`<div class="tdot" id="${t.id}" data-len="${t.len}" style="left:${t.x - 3.5}px;top:${t.y - 3.5}px"></div>`);
+      }
+      for (const g of GHOSTS) {
+        const l = g.line;
+        if (l.type === "v")
+          html.push(`<div class="conn v gline" id="gl-${g.id}" style="left:${l.x - 1}px;top:${l.y1}px;height:${l.y2 - l.y1}px"></div>`);
+        else
+          html.push(`<div class="conn h gline" id="gl-${g.id}" style="left:${l.x1}px;top:${l.y - 1}px;width:${l.x2 - l.x1}px"></div>`);
+        html.push(`<div class="cnode ghost" id="cn-${g.id}" style="left:${g.cx - 16}px;top:${g.cy - 16}px">${svgIcon(g.icon)}</div>`);
+      }
+      // content cards
+      html.push(
+        `<div class="ccard" id="cc-poster">` +
+          `<div class="kicker">MANIFESTO — 01</div>` +
+          `<div class="plines"><div class="pl-a">WE ARE</div><div class="pl-b">for the</div><div class="pl-a">BOLD</div><div class="pl-b">&amp; brave</div></div>` +
+          `<div class="shopbtn">Shop now</div>` +
+        `</div>`,
+        `<div class="ccard" id="cc-spark">` +
+          `<div class="kicker">NO. 04 — FUEL</div>` +
+          `<div class="sline">Every spark needs its fuel.</div>` +
+        `</div>`,
+        `<div class="ccard" id="cc-soda">` +
+          `<div class="soda-word">Soda</div>` +
+          `<div class="soda-right"><div class="soda-blob"></div><div class="pop-word">Pop©</div></div>` +
+        `</div>`,
+        `<div class="ccard" id="cc-alta">` +
+          `<div class="alta-word">Alta<sup>+</sup></div>` +
+          `<div class="sphere sp1"></div><div class="sphere sp2"></div><div class="sphere sp3"></div>` +
+          `<div class="kicker">SS26</div>` +
+        `</div>`
+      );
+      world.innerHTML = html.join("");
+      // depth-of-field: statically blurred clone of every flow card
+      for (const n of NODES) {
+        const sharp = document.getElementById(`cs-${n.id}`);
+        const blur = sharp.cloneNode(true);
+        blur.id = `cb-${n.id}`;
+        blur.classList.remove("sharp");
+        blur.classList.add("blurred");
+        blur.setAttribute("aria-hidden", "true");
+        blur.setAttribute("data-layout-allow-overlap", "");
+        blur.setAttribute("data-layout-ignore", "");
+        sharp.setAttribute("data-layout-allow-overlap", "");
+        blur.querySelectorAll("[id]").forEach((el) => (el.id = el.id + "-bl"));
+        sharp.parentNode.appendChild(blur);
+      }
+
+      // mark-scene column dots (match the converged world dots at the seam)
+      const dotcol = document.getElementById("dotcol");
+      const COL_Y = [414, 477, 540, 603, 666];
+      dotcol.innerHTML = COL_Y.map(
+        (y, i) => `<div class="mdot" id="md-${i}" style="left:${960 - 7}px;top:${y - 7}px"></div>`
+      ).join("");
+
+      // lockup text -> per-character spans
+      for (const tid of ["txt-max", "txt-roi"]) {
+        const el = document.getElementById(tid);
+        el.innerHTML = el.textContent
+          .split("")
+          .map((c, i) => `<span class="ch" id="${tid}-ch${i}">${c}</span>`)
+          .join("");
+      }
+
+      /* ================= timeline ================= */
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const CAM = (cx, cy, s) => ({ x: 960 - cx * s, y: 540 - cy * s, scale: s });
+      gsap.set("#world", { transformOrigin: "0 0", ...CAM(800, 640, 1.4) });
+
+      /* ---- background life (whole piece) ---- */
+      tl.to("#blob-peach", { x: -260, y: -180, scale: 1.15, duration: 7.5, ease: "sine.inOut" }, 0)
+        .to("#blob-peach", { x: -80, y: -320, scale: 1.3, duration: 7.5, ease: "sine.inOut" }, 7.5)
+        .to("#blob-pink", { x: 200, y: 140, duration: 8, ease: "sine.inOut" }, 0)
+        .to("#blob-pink", { x: 60, y: 320, duration: 7, ease: "sine.inOut" }, 8)
+        .to("#blob-violet", { x: -160, y: 200, scale: 1.12, duration: 9, ease: "sine.inOut" }, 0)
+        .to("#blob-violet", { x: 40, y: 60, scale: 1.0, duration: 6, ease: "sine.inOut" }, 9)
+        .to("#blob-ice", { x: 240, y: -160, duration: 10, ease: "sine.inOut" }, 0)
+        .to("#blob-ember", { autoAlpha: 0.9, duration: 2.5, ease: "sine.inOut" }, 2.5)
+        .to("#blob-ember", { x: 300, y: -140, duration: 6, ease: "sine.inOut" }, 3.5)
+        .to("#blob-ember", { autoAlpha: 0, duration: 2.5, ease: "sine.inOut" }, 9.5)
+        .to("#wash", { autoAlpha: 0.85, duration: 2.8, ease: "sine.inOut" }, 10.1)
+        .to("#lockup-glow", { autoAlpha: 1, duration: 2.2, ease: "sine.inOut" }, 10.6);
+
+      // finale ripples
+      const ripple = (id, t) => {
+        tl.fromTo(id, { scale: 0.12, autoAlpha: 0 }, { scale: 0.5, autoAlpha: 0.45, duration: 0.9, ease: "sine.out" }, t)
+          .to(id, { scale: 2.4, autoAlpha: 0, duration: 2.6, ease: "sine.out" }, t + 0.9);
+      };
+      ripple("#rip-1", 10.0);
+      ripple("#rip-2", 11.0);
+      ripple("#rip-3", 12.2);
+      ripple("#rip-4", 12.9);
+
+      /* ---- helpers ---- */
+      const cardIn = (id, t) => {
+        tl.fromTo(`#fc-${id}`,
+          { autoAlpha: 0, scale: 0.62, y: 30, rotation: -3 },
+          { autoAlpha: 1, scale: 1, y: 0, rotation: 0, duration: 0.72, ease: "back.out(1.55)" }, t);
+        tl.fromTo(`#cs-${id} .chip`,
+          { scale: 0, rotation: -30 },
+          { scale: 1, rotation: 0, duration: 0.5, ease: "back.out(2)" }, t + 0.06);
+        tl.fromTo(`#cs-${id} .clabel`,
+          { autoAlpha: 0, x: -12 },
+          { autoAlpha: 1, x: 0, duration: 0.38, ease: "power2.out" }, t + 0.11);
+        tl.fromTo(`#cs-${id} .badge`,
+          { autoAlpha: 0, x: 16 },
+          { autoAlpha: 1, x: 0, duration: 0.42, ease: "power3.out" }, t + 0.15);
+        tl.fromTo(`#bd-${id}`, { scale: 1 }, { scale: 1.5, duration: 0.18, yoyo: true, repeat: 3, ease: "sine.inOut" }, t + 0.55);
+        tl.fromTo(`#sh-${id}`,
+          { x: -140, skewX: -18, autoAlpha: 0 },
+          { x: 480, skewX: -18, autoAlpha: 0.65, duration: 0.6, ease: "power2.inOut" }, t + 0.34);
+        tl.to(`#sh-${id}`, { autoAlpha: 0, duration: 0.12 }, t + 0.9);
+      };
+      const connDraw = (id, type, t, d = 0.35) => {
+        if (type === "v") tl.fromTo(id, { scaleY: 0, transformOrigin: "top center" }, { scaleY: 1, duration: d, ease: "power2.inOut" }, t);
+        else tl.fromTo(id, { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: d, ease: "power2.inOut" }, t);
+      };
+      const blurTo = (ids, v, t, d = 0.65) => {
+        for (const id of ids) {
+          tl.to(`#cb-${id}`, { autoAlpha: v, duration: d, ease: "sine.inOut" }, t);
+          tl.to(`#cs-${id}`, { autoAlpha: v > 0.4 ? 0.25 : 1, duration: d, ease: "sine.inOut" }, t);
+        }
+      };
+
+      /* ---- ACT 1: staircase build (0 - 5.4) ---- */
+      cardIn("a1", 0.35);
+      connDraw("#co-a1a2", "v", 0.95);
+      cardIn("a2", 1.15);
+      connDraw("#co-a2a3", "v", 1.65);
+      cardIn("a3", 1.85);
+
+      tl.to("#world", { ...CAM(1250, 800, 1.32), duration: 0.85, ease: "power3.inOut" }, 2.15);
+      tl.to("#world", { ...CAM(1290, 825, 1.3), duration: 0.6, ease: "sine.inOut" }, 3.0);
+      blurTo(["a1", "a2"], 0.75, 2.15);
+      blurTo(["a3"], 0.45, 2.15);
+
+      connDraw("#co-a3b1", "h", 2.42, 0.4);
+      cardIn("b1", 2.72);
+      connDraw("#co-b1b2", "v", 3.1);
+      cardIn("b2", 3.32);
+
+      tl.to("#world", { ...CAM(1870, 1010, 1.26), duration: 0.8, ease: "power3.inOut" }, 3.6);
+      tl.to("#world", { ...CAM(1900, 1040, 1.24), duration: 0.95, ease: "sine.inOut" }, 4.4);
+      blurTo(["b1", "b2"], 0.6, 3.62);
+
+      connDraw("#co-b2c1", "h", 3.85, 0.4);
+      cardIn("c1", 4.12);
+      connDraw("#co-c1c2", "v", 4.4);
+      cardIn("c2", 4.62);
+      connDraw("#co-c2c3", "v", 4.85);
+      cardIn("c3", 5.08);
+
+      // traveling pulse dots (subtle life while building)
+      const travel = (id, len, t) => {
+        tl.fromTo(id, { y: 0, autoAlpha: 0 }, { autoAlpha: 0.85, duration: 0.15, ease: "sine.out" }, t)
+          .to(id, { y: len, duration: 0.55, ease: "power1.inOut" }, t + 0.1)
+          .to(id, { autoAlpha: 0, duration: 0.15 }, t + 0.55)
+          .fromTo(id, { y: 0, autoAlpha: 0 }, { autoAlpha: 0.85, duration: 0.15 }, t + 1.15)
+          .to(id, { y: len, duration: 0.55, ease: "power1.inOut" }, t + 1.25)
+          .to(id, { autoAlpha: 0, duration: 0.15 }, t + 1.7);
+      };
+      travel("#td-1", 61, 1.5);
+      travel("#td-2", 61, 3.7);
+      travel("#td-3", 61, 5.15);
+
+      /* ---- ACT 2: pull wide + morph to constellation (5.4 - 7.4) ---- */
+      tl.to("#world", { ...CAM(1400, 850, 0.6), duration: 1.3, ease: "power4.inOut" }, 5.4);
+      tl.to("#world", { ...CAM(1400, 850, 0.63), duration: 0.7, ease: "sine.inOut" }, 6.7);
+      blurTo(["a1", "a2", "a3", "b1", "b2"], 0, 5.4, 0.5);
+
+      NODES.forEach((n, i) => {
+        const t = 5.9 + i * 0.09;
+        tl.to(`#fc-${n.id}`, { scale: 0.5, autoAlpha: 0, duration: 0.32, ease: "power2.in" }, t);
+        tl.fromTo(`#cn-${n.id}`,
+          { autoAlpha: 0, scale: 0 },
+          { autoAlpha: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, t + 0.16);
+      });
+      GHOSTS.forEach((g, i) => {
+        const t = 6.35 + i * 0.14;
+        connDraw(`#gl-${g.id}`, g.line.type, t, 0.3);
+        tl.fromTo(`#cn-${g.id}`,
+          { autoAlpha: 0, scale: 0 },
+          { autoAlpha: 0.9, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, t + 0.12);
+      });
+
+      /* ---- ACT 3: content burst (7.4 - 9.8) ---- */
+      tl.to("#world", { ...CAM(1400, 850, 0.68), duration: 2.2, ease: "sine.inOut" }, 7.4);
+      const ccIn = (id, t, fx, fy, fr) => {
+        tl.fromTo(id,
+          { autoAlpha: 0, x: fx, y: fy, rotation: fr, scale: 0.7 },
+          { autoAlpha: 1, x: 0, y: 0, rotation: (fr > 0 ? -1 : 1) * 2.5, scale: 1, duration: 0.85, ease: "back.out(1.35)" }, t);
+        tl.to(id, { y: -14, duration: 1.1, ease: "sine.inOut" }, t + 0.9)
+          .to(id, { y: 0, duration: 1.1, ease: "sine.inOut" }, t + 2.0);
+      };
+      ccIn("#cc-poster", 7.56, -260, 180, -14);
+      ccIn("#cc-spark", 7.78, -60, 300, 8);
+      ccIn("#cc-soda", 8.0, 260, -200, 10);
+      ccIn("#cc-alta", 8.22, 300, 140, -9);
+
+      /* ---- collapse to column (9.6 - 10.6) ---- */
+      for (const id of ["#cc-poster", "#cc-spark", "#cc-soda", "#cc-alta"]) {
+        tl.to(id, { borderRadius: 200, scale: 0.05, autoAlpha: 0, duration: 0.62, ease: "power3.in" }, 9.62 + Math.abs(id.length % 3) * 0.07);
+      }
+      tl.to(".gline", { autoAlpha: 0, duration: 0.35 }, 9.7);
+      GHOSTS.forEach((g) => tl.to(`#cn-${g.id}`, { autoAlpha: 0, scale: 0.4, duration: 0.35, ease: "power2.in" }, 9.72));
+      tl.to(".conn", { autoAlpha: 0, duration: 0.4 }, 9.85);
+      [["a1", 0], ["b1", 1], ["c1", 2], ["a3", 3], ["c3", 4]].forEach(([id, slot]) => {
+        const n = NODES.find((x) => x.id === id);
+        const ty = [710, 780, 850, 920, 990][slot];
+        tl.to(`#cn-${id}`, { x: 1400 - n.cx, y: ty - n.cy, scale: 0.34, duration: 0.7, ease: "power3.inOut" }, 9.9);
+      });
+      ["a2", "b2", "c2"].forEach((id) => {
+        tl.to(`#cn-${id}`, { x: 1400 - NODES.find((x) => x.id === id).cx, y: 850 - NODES.find((x) => x.id === id).cy, scale: 0.3, autoAlpha: 0, duration: 0.6, ease: "power3.in" }, 9.9);
+      });
+      tl.to("#world", { ...CAM(1400, 850, 0.9), duration: 0.8, ease: "power2.inOut" }, 9.8);
+      tl.to("#flow-wrap", { autoAlpha: 0, duration: 0.3, ease: "sine.in" }, 10.3);
+
+      /* ---- ACT 4: curl to ring, split to mark (10.2 - 12.4) ---- */
+      tl.fromTo("#mark-stage", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, ease: "sine.out" }, 10.35);
+
+      // ring + split groups hidden until their moments
+      tl.set("#ring-circle", { attr: { "stroke-dasharray": 754, "stroke-dashoffset": 754 } }, 0);
+      tl.set(["#splitL", "#splitR"], { autoAlpha: 0 }, 0);
+
+      // dots curl from column onto the r=120 circle
+      const ANG = [-90, -18, 54, 126, 198];
+      COL_Y.forEach((y, i) => {
+        const a = (ANG[i] * Math.PI) / 180;
+        const tx = 960 + 120 * Math.cos(a) - 960;
+        const ty = 540 + 120 * Math.sin(a) - y;
+        tl.to(`#md-${i}`, { x: tx, y: ty, duration: 0.9, ease: "power2.inOut" }, 10.5 + i * 0.05);
+      });
+      tl.to("#ring-circle", { attr: { "stroke-dashoffset": 0 }, duration: 0.9, ease: "power2.inOut" }, 10.75);
+
+      // split: crossfade single ring + dots into two offset ellipse groups
+      tl.to(["#ringA"], { autoAlpha: 0, duration: 0.25 }, 11.62);
+      COL_Y.forEach((_, i) => tl.to(`#md-${i}`, { autoAlpha: 0, duration: 0.25 }, 11.62));
+      tl.to(["#splitL", "#splitR"], { autoAlpha: 1, duration: 0.25 }, 11.62);
+      tl.fromTo("#splitL", { x: 0 }, { x: -46, duration: 0.75, ease: "power3.inOut" }, 11.66);
+      tl.fromTo("#splitR", { x: 0 }, { x: 46, duration: 0.75, ease: "power3.inOut" }, 11.66);
+      tl.fromTo("#orbL", { rotation: 0, svgOrigin: "960 540" }, { rotation: 265, duration: 3.34, ease: "power1.out" }, 11.66);
+      tl.fromTo("#orbR", { rotation: 0, svgOrigin: "960 540" }, { rotation: -230, duration: 3.34, ease: "power1.out" }, 11.66);
+
+      /* ---- ACT 5: lockup (12.4 - 15) ---- */
+      tl.fromTo("#mark-svg", { scale: 1, transformOrigin: "50% 50%" }, { scale: 1.06, duration: 0.22, ease: "power2.out" }, 12.42)
+        .to("#mark-svg", { scale: 1, duration: 0.5, ease: "power2.inOut" }, 12.64);
+      tl.fromTo("#txt-max .ch",
+        { yPercent: 130, autoAlpha: 0 },
+        { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: "power4.out", stagger: 0.035 }, 12.5);
+      tl.fromTo("#txt-roi .ch",
+        { yPercent: -130, autoAlpha: 0 },
+        { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: "power4.out", stagger: 0.055 }, 12.72);
+      tl.fromTo("#mark-stage", { scale: 1 }, { scale: 1.035, transformOrigin: "50% 50%", duration: 2.4, ease: "sine.out" }, 12.6);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

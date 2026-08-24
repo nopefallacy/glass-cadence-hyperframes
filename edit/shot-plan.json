@@ -1,0 +1,27 @@
+{
+  "project": "glass-cadence",
+  "category": "custom-flow-template",
+  "envelope": { "width": 1920, "height": 1080, "fps": 30, "duration": 15 },
+  "brief": "Awwwards-grade glassmorphism outreach-flow template: frosted glass cards build a branching flowchart under a continuously drifting camera with depth-of-field; cards morph to a dot constellation; content cards burst in and collapse; dots curl into a double-ellipse orbit mark; serif 'Maximize' + sans 'ROI' lockup. Purple aurora background throughout, concentric ripples in the finale.",
+  "acts": [
+    { "id": "flow-build", "t": [0, 5.4], "beats": "8 glass cards pop in staircase columns (A:3, B:2, C:3), connector lines draw, camera drifts + eased pans right/down, DoF crossfades (sharp/blur layers)" },
+    { "id": "constellation", "t": [5.4, 7.4], "beats": "camera pulls wide, cards crossfade to circular icon nodes, ghost branches enrich tree" },
+    { "id": "content-burst", "t": [7.4, 9.8], "beats": "4 editorial/product cards fly in around chain, float, then round off + collapse to dots" },
+    { "id": "curl-to-ring", "t": [9.8, 12.4], "beats": "dot chain curls to ring, bg ripples radiate, ring splits into two overlapping ellipses with orbiting dots" },
+    { "id": "lockup", "t": [12.4, 15], "beats": "serif italic 'Maximize' + sans 'ROI' reveal around mark, orbit continues, hold" }
+  ],
+  "asset_needs": [
+    { "kind": "image", "id": "sneaker", "query": "neon green sneaker product shot on dark editorial set, dramatic light" },
+    { "kind": "image", "id": "fashion", "query": "editorial fashion portrait, warm rust tones, studio" },
+    { "kind": "sfx", "id": "pop", "query": "soft UI pop tap, subtle, rounded" },
+    { "kind": "sfx", "id": "whoosh", "query": "soft airy cinematic whoosh, short" },
+    { "kind": "sfx", "id": "shimmer", "query": "glassy shimmer sparkle transition" },
+    { "kind": "sfx", "id": "swell", "query": "deep soft cinematic swell boom, warm" },
+    { "kind": "music", "id": "bed", "query": "minimal ambient pad bed, warm, 15s, no drums" }
+  ],
+  "style": {
+    "fonts": { "cards": "Poppins", "serif": "Instrument Serif italic", "sans": "Inter" },
+    "bg": "purple/lavender aurora with peach glow blobs, lighter periwinkle finale",
+    "glass": "rgba(255,255,255,.5) fill, backdrop blur 24px, 1px rgba(255,255,255,.65) border, soft violet shadow"
+  }
+}
